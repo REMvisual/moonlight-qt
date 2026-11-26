@@ -141,6 +141,7 @@ public:
     Q_PROPERTY(bool enableMdns MEMBER enableMdns NOTIFY enableMdnsChanged)
     Q_PROPERTY(bool quitAppAfter MEMBER quitAppAfter NOTIFY quitAppAfterChanged)
     Q_PROPERTY(bool absoluteMouseMode MEMBER absoluteMouseMode NOTIFY absoluteMouseModeChanged)
+    Q_PROPERTY(bool syncClipboard MEMBER syncClipboard NOTIFY syncClipboardChanged)
     Q_PROPERTY(bool absoluteTouchMode MEMBER absoluteTouchMode NOTIFY absoluteTouchModeChanged)
     Q_PROPERTY(bool fitWidthPanY MEMBER fitWidthPanY NOTIFY fitWidthPanYChanged)
     Q_PROPERTY(bool framePacing MEMBER framePacing NOTIFY framePacingChanged)
@@ -184,6 +185,7 @@ public:
     bool enableMdns;
     bool quitAppAfter;
     bool absoluteMouseMode;
+    bool syncClipboard;
     bool absoluteTouchMode;
     bool fitWidthPanY;
     bool framePacing;
@@ -225,6 +227,7 @@ signals:
     void enableMdnsChanged();
     void quitAppAfterChanged();
     void absoluteMouseModeChanged();
+    void syncClipboardChanged();
     void absoluteTouchModeChanged();
     void fitWidthPanYChanged();
     void audioConfigChanged();
