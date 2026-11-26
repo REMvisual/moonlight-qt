@@ -367,6 +367,52 @@ void StreamingPreferences::save()
     settings.setValue(SER_KEEPAWAKE, keepAwake);
 }
 
+#define SER_HOSTRESOLUTIONS "hostresolutions"
+
+bool StreamingPreferences::getHostResolution(const QString& hostUuid, int& width, int& height)
+{
+    if (hostUuid.isEmpty()) {
+        return false;
+    }
+
+    QSettings settings;
+    settings.beginGroup(SER_HOSTRESOLUTIONS);
+    QStringList parts = settings.value(hostUuid).toString().split('x');
+    settings.endGroup();
+
+    if (parts.size() != 2) {
+        return false;
+    }
+
+    bool okW, okH;
+    int w = parts[0].toInt(&okW);
+    int h = parts[1].toInt(&okH);
+    if (!okW || !okH || w <= 0 || h <= 0) {
+        return false;
+    }
+
+    width = w;
+    height = h;
+    return true;
+}
+
+void StreamingPreferences::setHostResolution(const QString& hostUuid, int width, int height)
+{
+    if (hostUuid.isEmpty()) {
+        return;
+    }
+
+    QSettings settings;
+    settings.beginGroup(SER_HOSTRESOLUTIONS);
+    if (width > 0 && height > 0) {
+        settings.setValue(hostUuid, QString("%1x%2").arg(width).arg(height));
+    }
+    else {
+        settings.remove(hostUuid);
+    }
+    settings.endGroup();
+}
+
 int StreamingPreferences::getDefaultBitrate(int width, int height, int fps, bool yuv444)
 {
     // Don't scale bitrate linearly beyond 60 FPS. It's definitely not a linear

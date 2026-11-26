@@ -659,6 +659,19 @@ bool Session::initialize(QQuickWindow* qtWindow)
     m_StreamConfig.width = m_Preferences->width;
     m_StreamConfig.height = m_Preferences->height;
 
+    // A per-PC resolution profile overrides the global resolution
+    bool hostResolutionOverride =
+            StreamingPreferences::getHostResolution(m_Computer->uuid,
+                                                    m_StreamConfig.width,
+                                                    m_StreamConfig.height);
+    if (hostResolutionOverride) {
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "Using per-PC resolution for %s: %dx%d",
+                    qPrintable(m_Computer->name),
+                    m_StreamConfig.width,
+                    m_StreamConfig.height);
+    }
+
     int x, y, width, height;
     getWindowDimensions(x, y, width, height);
 
@@ -680,6 +693,19 @@ bool Session::initialize(QQuickWindow* qtWindow)
 
     m_StreamConfig.fps = m_Preferences->fps;
     m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+
+    // If the user left the bitrate at the default for their global resolution,
+    // use the default for the per-PC resolution instead.
+    if (hostResolutionOverride &&
+        m_StreamConfig.bitrate == StreamingPreferences::getDefaultBitrate(m_Preferences->width,
+                                                                          m_Preferences->height,
+                                                                          m_StreamConfig.fps,
+                                                                          m_Preferences->enableYUV444)) {
+        m_StreamConfig.bitrate = StreamingPreferences::getDefaultBitrate(m_StreamConfig.width,
+                                                                         m_StreamConfig.height,
+                                                                         m_StreamConfig.fps,
+                                                                         m_Preferences->enableYUV444);
+    }
 
 #ifndef STEAM_LINK
     // Opt-in to all encryption features if we detect that the platform

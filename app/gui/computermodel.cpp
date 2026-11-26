@@ -1,4 +1,5 @@
 #include "computermodel.h"
+#include "settings/streamingpreferences.h"
 
 #include <QThreadPool>
 
@@ -177,6 +178,24 @@ void ComputerModel::renameComputer(int computerIndex, QString name)
     Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
 
     m_ComputerManager->renameHost(m_Computers[computerIndex], name);
+}
+
+QString ComputerModel::getHostResolution(int computerIndex)
+{
+    Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
+
+    int width, height;
+    if (StreamingPreferences::getHostResolution(m_Computers[computerIndex]->uuid, width, height)) {
+        return QString("%1x%2").arg(width).arg(height);
+    }
+    return QString();
+}
+
+void ComputerModel::setHostResolution(int computerIndex, int width, int height)
+{
+    Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());
+
+    StreamingPreferences::setHostResolution(m_Computers[computerIndex]->uuid, width, height);
 }
 
 QString ComputerModel::generatePinString()

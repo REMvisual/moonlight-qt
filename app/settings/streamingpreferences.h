@@ -14,6 +14,15 @@ public:
     Q_INVOKABLE static int
     getDefaultBitrate(int width, int height, int fps, bool yuv444);
 
+    // Per-PC stream resolution profile, keyed by host UUID. Returns false if
+    // the PC has no profile and the global resolution should be used.
+    static bool
+    getHostResolution(const QString& hostUuid, int& width, int& height);
+
+    // Pass width or height <= 0 to clear the profile for this PC.
+    static void
+    setHostResolution(const QString& hostUuid, int width, int height);
+
     Q_INVOKABLE void save();
 
     void reload();

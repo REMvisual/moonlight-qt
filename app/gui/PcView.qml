@@ -208,6 +208,18 @@ CenteredGridView {
                     }
                 }
                 NavigableMenuItem {
+                    text: {
+                        var res = computerModel.getHostResolution(index)
+                        return res ? qsTr("Resolution for this PC: %1").arg(res)
+                                   : qsTr("Set resolution for this PC")
+                    }
+                    onTriggered: {
+                        hostResolutionDialog.pcIndex = index
+                        hostResolutionDialog.pcName = model.name
+                        hostResolutionDialog.open()
+                    }
+                }
+                NavigableMenuItem {
                     text: qsTr("Delete PC")
                     onTriggered: {
                         deletePcDialog.pcIndex = index
@@ -349,6 +361,86 @@ CenteredGridView {
 
             // Stop showing the spinner and show the image instead
             showSpinner = false
+        }
+    }
+
+    NavigableDialog {
+        id: hostResolutionDialog
+        property int pcIndex : -1
+        property string pcName
+
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        onOpened: {
+            var res = computerModel.getHostResolution(pcIndex)
+            if (res) {
+                var parts = res.split("x")
+                hostResWidth.text = parts[0]
+                hostResHeight.text = parts[1]
+                useGlobalResCheck.checked = false
+            }
+            else {
+                hostResWidth.text = StreamingPreferences.width
+                hostResHeight.text = StreamingPreferences.height
+                useGlobalResCheck.checked = true
+            }
+            hostResWidth.forceActiveFocus()
+        }
+
+        onAccepted: {
+            var w = parseInt(hostResWidth.text)
+            var h = parseInt(hostResHeight.text)
+            if (useGlobalResCheck.checked || !(w > 0) || !(h > 0)) {
+                computerModel.setHostResolution(pcIndex, 0, 0)
+            }
+            else {
+                // Video encoders want even dimensions
+                computerModel.setHostResolution(pcIndex, w & ~1, h & ~1)
+            }
+        }
+
+        ColumnLayout {
+            Label {
+                text: qsTr("Stream resolution for '%1':").arg(hostResolutionDialog.pcName)
+                font.bold: true
+            }
+
+            Label {
+                text: qsTr("Match this PC's desktop shape (e.g. 32:9 host on a 1280-tall screen: 4552 x 1280).")
+                wrapMode: Text.Wrap
+                Layout.maximumWidth: 420
+            }
+
+            CheckBox {
+                id: useGlobalResCheck
+                text: qsTr("Use the resolution from Settings")
+            }
+
+            RowLayout {
+                enabled: !useGlobalResCheck.checked
+
+                TextField {
+                    id: hostResWidth
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: IntValidator { bottom: 256; top: 8192 }
+                    Layout.preferredWidth: 100
+                    Keys.onReturnPressed: hostResolutionDialog.accept()
+                    Keys.onEnterPressed: hostResolutionDialog.accept()
+                }
+
+                Label {
+                    text: "x"
+                }
+
+                TextField {
+                    id: hostResHeight
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: IntValidator { bottom: 256; top: 8192 }
+                    Layout.preferredWidth: 100
+                    Keys.onReturnPressed: hostResolutionDialog.accept()
+                    Keys.onEnterPressed: hostResolutionDialog.accept()
+                }
+            }
         }
     }
 

@@ -43,6 +43,12 @@ public:
 
     Q_INVOKABLE void renameComputer(int computerIndex, QString name);
 
+    // Per-PC stream resolution profile as "WxH", or empty if none is set
+    Q_INVOKABLE QString getHostResolution(int computerIndex);
+
+    // Width or height <= 0 clears the profile
+    Q_INVOKABLE void setHostResolution(int computerIndex, int width, int height);
+
     Q_INVOKABLE Session* createSessionForCurrentGame(int computerIndex);
 
 signals:
