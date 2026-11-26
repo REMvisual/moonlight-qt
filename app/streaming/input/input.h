@@ -5,7 +5,7 @@
 
 #include "SDL_compat.h"
 
-#define SDL_CODE_FIT_WIDTH_PAN_TICK 106
+#define SDL_CODE_FIT_WIDTH_PAN_TICK 120
 
 struct GamepadState {
     SDL_GameController* controller;
